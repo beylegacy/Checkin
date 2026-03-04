@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Extreme Property Services – Room Check-In</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&display=swap');
+
+  :root {
+    --green: #1a7a3c;
+    --green-light: #25a352;
+    --green-pale: #e8f5ee;
+    --orange: #f07c1e;
+    --red: #d93025;
+    --gray: #f4f4f4;
+    --dark: #1a1a1a;
+    --text: #333;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--gray);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--green);
+    color: white;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+
+  header .logo {
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  header .logo span { color: #7de9a4; }
+  header .sub { font-size: 12px; opacity: 0.85; }
+
+  .lang-toggle {
+    margin-left: auto;
+    display: flex;
+    background: rgba(255,255,255,0.2);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  .lang-btn {
+    padding: 5px 14px;
+    border: none;
+    background: transparent;
+    color: white;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .lang-btn.active { background: rgba(255,255,255,0.35); }
+
+  .container { max-width: 480px; margin: 0 auto; padding: 20px 16px 40px; }
+
+  .room-card {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    margin-bottom: 20px;
+    border-left: 5px solid var(--green);
+  }
+
+  .room-name {
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--green);
+    margin-bottom: 4px;
+  }
+
+  .room-name-es {
+    font-size: 16px;
+    color: #777;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  .property-info {
+    background: var(--green-pale);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    color: var(--green);
+    font-weight: 700;
+  }
+
+  .cleaner-input {
+    margin-bottom: 20px;
+  }
+
+  .cleaner-input label {
+    display: block;
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 6px;
+    color: #555;
+  }
+
+  .cleaner-input input, .cleaner-input select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    font-size: 16px;
+    font-family: 'Nunito', sans-serif;
+    outline: none;
+    transition: border 0.2s;
+  }
+
+  .cleaner-input input:focus, .cleaner-input select:focus {
+    border-color: var(--green);
+  }
+
+  .status-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 30px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .badge-pending { background: #fff3e0; color: #e65100; }
+  .badge-inprogress { background: #e3f2fd; color: #1565c0; }
+  .badge-done { background: var(--green-pale); color: var(--green); }
+
+  .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dot-pending { background: #ff9800; animation: pulse 1.5s infinite; }
+  .dot-progress { background: #1976d2; animation: pulse 1s infinite; }
+  .dot-done { background: var(--green-light); }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .time-display {
+    font-size: 13px;
+    color: #888;
+    font-weight: 600;
+  }
+
+  .btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .btn:active { transform: scale(0.97); }
+
+  .btn-start { background: var(--green); color: white; }
+  .btn-start:hover { background: var(--green-light); }
+  .btn-finish { background: var(--orange); color: white; }
+  .btn-finish:hover { opacity: 0.9; }
+  .btn-disabled { background: #ccc; color: #888; cursor: not-allowed; }
+
+  .photo-section {
+    margin-bottom: 20px;
+  }
+
+  .photo-label {
+    font-weight: 700;
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .photo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .photo-upload-btn {
+    border: 2px dashed #ccc;
+    border-radius: 10px;
+    padding: 20px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    background: white;
+    font-size: 13px;
+    font-weight: 700;
+    color: #999;
+  }
+
+  .photo-upload-btn:hover { border-color: var(--green); color: var(--green); }
+  .photo-upload-btn .icon { font-size: 28px; display: block; margin-bottom: 4px; }
+
+  .photo-thumb {
+    border-radius: 10px;
+    width: 100%;
+    height: 100px;
+    object-fit: cover;
+    border: 2px solid var(--green-light);
+  }
+
+  .checklist {
+    margin-bottom: 20px;
+  }
+
+  .checklist-title {
+    font-weight: 700;
+    font-size: 15px;
+    color: #555;
+    margin-bottom: 10px;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f0f0;
+    cursor: pointer;
+  }
+
+  .check-item:last-child { border-bottom: none; }
+
+  .check-box {
+    width: 24px; height: 24px;
+    border: 2px solid #ccc;
+    border-radius: 6px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .check-box.checked { background: var(--green); border-color: var(--green); }
+  .check-box.checked::after { content: '✓'; color: white; font-weight: 900; font-size: 14px; }
+
+  .check-text { font-size: 15px; font-weight: 600; }
+  .check-text.checked { text-decoration: line-through; color: #aaa; }
+
+  .notes-area {
+    width: 100%;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    padding: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    resize: vertical;
+    min-height: 80px;
+    outline: none;
+    transition: border 0.2s;
+    margin-bottom: 20px;
+  }
+
+  .notes-area:focus { border-color: var(--green); }
+
+  .success-screen {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+  }
+
+  .success-icon { font-size: 72px; margin-bottom: 16px; }
+  .success-title { font-size: 28px; font-weight: 900; color: var(--green); margin-bottom: 8px; }
+  .success-sub { font-size: 16px; color: #666; margin-bottom: 24px; }
+  .duration-badge {
+    display: inline-block;
+    background: var(--green-pale);
+    color: var(--green);
+    font-weight: 800;
+    font-size: 20px;
+    padding: 12px 24px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+  }
+
+  .btn-next { background: var(--green); color: white; width: auto; padding: 14px 32px; display: inline-flex; }
+
+  .hidden { display: none; }
+
+  input[type="file"] { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">EPS<span>✦</span></div>
+    <div class="sub">Extreme Property Services</div>
+  </div>
+  <div class="lang-toggle">
+    <button class="lang-btn active" onclick="setLang('en')" id="btn-en">EN</button>
+    <button class="lang-btn" onclick="setLang('es')" id="btn-es">ES</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- MAIN CHECK-IN FORM -->
+  <div id="main-form">
+
+    <div class="room-card">
+      <div class="room-name" id="room-name-display">Kitchen</div>
+      <div class="room-name-es" id="room-name-es-display">Cocina</div>
+      <div class="property-info" id="property-display">📍 123 Oak Street, Unit 4B</div>
+      <div id="manager-info" style="display:none; font-size:13px; color:#555; font-weight:600; margin-top:-8px; margin-bottom:12px; padding:8px 12px; background:#f9f9f9; border-radius:8px;"></div>
+    </div>
+
+    <!-- BEFORE YOU START -->
+    <div id="before-start-section" style="display:none; background:#fff8e1; border-left:5px solid #f59e0b; border-radius:12px; padding:16px 18px; margin-bottom:20px;">
+      <div style="font-weight:900; font-size:15px; color:#92400e; margin-bottom:10px;">⚠️ BEFORE YOU START / ANTES DE COMENZAR</div>
+      <div id="before-start-items"></div>
+    </div>
+
+    <div class="cleaner-input">
+      <label id="lbl-name">Your Name / Tu Nombre</label>
+      <input type="text" id="cleaner-name" placeholder="Enter your name..." />
+    </div>
+
+    <div class="status-section">
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <div class="status-badge badge-pending" id="status-badge">
+          <span class="dot dot-pending"></span>
+          <span id="status-text">Not Started / Sin Comenzar</span>
+        </div>
+      </div>
+      <div class="time-display" id="time-info"></div>
+    </div>
+
+    <!-- Checklist -->
+    <div class="checklist" id="checklist-section">
+      <div class="checklist-title" id="lbl-checklist">✅ Tasks / Tareas</div>
+      <div id="checklist-items"></div>
+    </div>
+
+    <!-- Photo uploads -->
+    <div class="photo-section">
+      <span class="photo-label" id="lbl-photo">📸 Before & After Photos / Fotos de Antes y Después</span>
+      <div class="photo-grid">
+        <div>
+          <div class="photo-upload-btn" onclick="document.getElementById('photo-before').click()" id="before-btn">
+            <span class="icon">📷</span>
+            <span id="lbl-before">Before / Antes</span>
+          </div>
+          <input type="file" id="photo-before" accept="image/*" capture="environment" onchange="showThumb(this,'before-thumb','before-btn')">
+          <img id="before-thumb" class="photo-thumb hidden" />
+        </div>
+        <div>
+          <div class="photo-upload-btn" onclick="document.getElementById('photo-after').click()" id="after-btn">
+            <span class="icon">✨</span>
+            <span id="lbl-after">After / Después</span>
+          </div>
+          <input type="file" id="photo-after" accept="image/*" capture="environment" onchange="showThumb(this,'after-thumb','after-btn')">
+          <img id="after-thumb" class="photo-thumb hidden" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <textarea class="notes-area" id="notes" placeholder="Notes / Notas (optional / opcional)"></textarea>
+
+    <!-- Action buttons -->
+    <button class="btn btn-start" id="btn-start" onclick="startRoom()">
+      <span>▶</span> <span id="lbl-start">Start Room / Comenzar Cuarto</span>
+    </button>
+    <button class="btn btn-finish btn-disabled" id="btn-finish" onclick="finishRoom()" disabled>
+      <span>✔</span> <span id="lbl-finish">Mark Complete / Marcar Completo</span>
+    </button>
+
+  </div>
+
+  <!-- SUCCESS SCREEN -->
+  <div class="success-screen" id="success-screen">
+    <div class="success-icon">🎉</div>
+    <div class="success-title" id="success-title">Room Complete!</div>
+    <div class="success-sub" id="success-sub">Great work! Move to the next room.</div>
+    <div class="duration-badge" id="duration-display">⏱ 00:00</div>
+    <br>
+    <button class="btn btn-next" onclick="resetForm()">
+      <span>➡</span> <span id="lbl-next">Next Room / Siguiente Cuarto</span>
+    </button>
+  </div>
+
+</div>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────────────────────
+// These values come from the QR code URL params
+// Example QR code URL: room-checkin.html?room=Kitchen&property=123+Oak+St&unit=4B&id=rm1
+
+// ── MANAGER / PROPERTY DIRECTORY ─────────────────────────────────────
+const MANAGERS = {
+  "Ascent":             { name: "Leslie", phone: "(980) 310-0929" },
+  "Greenside":          { name: "Leslie", phone: "(980) 310-0929" },
+  "Bella Vista":        { name: "Leslie", phone: "(980) 310-0929" },
+  "Georgetown Woods":   { name: "Leslie", phone: "(980) 310-0929" },
+  "Vista Villa":        { name: "Leslie", phone: "(980) 310-0929" },
+  "Stoney Trace":       { name: "Leslie", phone: "(980) 310-0929" },
+  "Silos":              { name: "Leslie", phone: "(980) 310-0929" },
+  "Overton Row":        { name: "Leslie", phone: "(980) 310-0929" },
+  "Bradham":            { name: "Ashley", phone: "(980) 310-0929" },
+  "Perimeter Pointe":   { name: "Ashley", phone: "(980) 310-0929" },
+  "Centric Gateway":    { name: "Ashley", phone: "(980) 310-0929" },
+  "Charleston Row":     { name: "Ashley", phone: "(980) 310-0929" },
+  "IMT B":              { name: "Ashley", phone: "(980) 310-0929" },
+  "Colony":             { name: "Ashley", phone: "(980) 310-0929" },
+  "Westgate Landing":   { name: "Ashley", phone: "(980) 310-0929" },
+  "Wallace Park":       { name: "Angel",  phone: "(980) 310-0929" },
+  "808 Hawthorne":      { name: "Angel",  phone: "(980) 310-0929" },
+  "Ashford Place":      { name: "Angel",  phone: "(980) 310-0929" },
+  "Southerly LoSo":     { name: "Alex",   phone: "(980) 310-0929" },
+  "J Optimist Park":    { name: "Alex",   phone: "(980) 310-0929" },
+};
+
+// ── BEFORE YOU START (shown at top of every job) ──────────────────────
+const BEFORE_YOU_START = [
+  "Vacuum the entire apartment, refrigerator coils & dryer vent BEFORE using any water or chemicals / Aspirar todo el apartamento, bobinas del refrigerador y ventilación de la secadora ANTES de usar agua o químicos",
+  "Spray disinfectant/cleaner inside dishwasher & run it / Rociar desinfectante dentro del lavavajillas y encenderlo",
+  "Spray oven with oven cleaner & let sit / Rociar el horno con limpiador y dejar actuar",
+  "Spray all bathrooms with chemicals to loosen dirt & grime / Rociar todos los baños con químicos para aflojar suciedad",
+  "Dismantle & disinfect the refrigerator / Desmontar y desinfectar el refrigerador",
+  "Wipe down the outside of the front door / Limpiar el exterior de la puerta principal",
+  "Clean the inside track of all window seals / Limpiar el riel interior de todos los sellos de ventanas",
+  "⚠️ Work top to bottom in every room / Trabajar de arriba hacia abajo en cada cuarto"
+];
+
+const CHECKLISTS = {
+  Kitchen: [
+    "Cobwebs & vents / Telarañas y rejillas",
+    "Light fixtures / Lámparas",
+    "Clean FRONT DOORS & INSIDE of all cabinets and drawers / Limpiar FRENTES y el INTERIOR de todos los gabinetes y cajones",
+    "Clean countertops & backsplash / Limpiar encimeras y salpicadero",
+    "Clean all doors & door frames / Limpiar todas las puertas y marcos",
+    "Clean interior windows & blinds / Limpiar ventanas interiores y persianas",
+    "Clean all light switches & outlets / Limpiar todos los apagadores y enchufes",
+    "Dust & wipe baseboards / Quitar polvo y limpiar rodapiés",
+    "Clean inside oven, refrigerator, dishwasher & microwave / Limpiar dentro del horno, refrigerador, lavavajillas y microondas",
+    "Clean dishwasher filter / Limpiar filtro del lavavajillas",
+    "Clean under microwave / Limpiar debajo del microondas",
+    "Dust top of refrigerator / Quitar polvo de la parte superior del refrigerador",
+    "Clean ALL cabinets & drawers inside and out / Limpiar TODOS los gabinetes y cajones por dentro y fuera",
+    "Clean BEHIND fridge & stove (call manager if you need help moving) / Limpiar DETRÁS del refrigerador y estufa (llama al manager si necesitas ayuda para mover)",
+    "Clean sliding glass door rails / Limpiar rieles de puertas corredizas de vidrio",
+    "Wipe climate control panel / Limpiar panel de control de clima",
+    "Wipe outside patio outlet cover / Limpiar cubierta del enchufe exterior del patio",
+    "⚠️ DO NOT LEAVE PAINT on floors or counters — scrape paint off all light fixtures & outlets (send photos if a lot, we pay extra) / NO DEJAR PINTURA en pisos o encimeras — raspar pintura de lámparas y enchufes (enviar fotos si hay mucha, pagamos extra)",
+    "Floors: Vacuum & mop, wax if needed / Pisos: Aspirar y trapear, encerar si es necesario"
+  ],
+  Bathroom: [
+    "Cobwebs & vents / Telarañas y rejillas",
+    "Light fixtures & mirrors / Lámparas y espejos",
+    "Clean blinds / Limpiar persianas",
+    "Clean door frames, doors & knobs / Limpiar marcos, puertas y perillas",
+    "Clean sinks & countertops / Limpiar lavabos y encimeras",
+    "Clean inside & outside of cabinets & drawers / Limpiar por dentro y fuera de gabinetes y cajones",
+    "Scrub shower & tub — wipe UNDER toilet rim & shower door / Fregar ducha y bañera — limpiar BAJO el borde del inodoro y puerta de la ducha",
+    "Wipe light switches & electrical outlets / Limpiar apagadores y enchufes eléctricos",
+    "Dust & wipe baseboards / Quitar polvo y limpiar rodapiés",
+    "Floors: Sweep & mop / Pisos: Barrer y trapear"
+  ],
+  Bedroom: [
+    "Cobwebs & vents / Telarañas y rejillas",
+    "Ceiling fans & light fixtures / Ventiladores de techo y lámparas",
+    "Clean interior windows & blinds / Limpiar ventanas interiores y persianas",
+    "Clean door frames, doors & knobs / Limpiar marcos, puertas y perillas",
+    "Clean all wall molding & horizontal surfaces / Limpiar todas las molduras y superficies horizontales",
+    "Wipe light switches & electrical outlets / Limpiar apagadores y enchufes eléctricos",
+    "Dust & wipe baseboards / Quitar polvo y limpiar rodapiés",
+    "Floors: Vacuum & mop if not carpeted / Pisos: Aspirar y trapear si no hay alfombra"
+  ],
+  "Living Room": [
+    "Cobwebs & vents / Telarañas y rejillas",
+    "Light fixtures & ceiling fans / Lámparas y ventiladores de techo",
+    "Doors & door frames / Puertas y marcos de puertas",
+    "Clean interior windows & blinds / Limpiar ventanas interiores y persianas",
+    "Clean any built-in bookshelves / Limpiar libreros empotrados si los hay",
+    "Clean all wall molding & wall vents / Limpiar todas las molduras y rejillas de pared",
+    "Sanitize light switches & electrical outlets / Sanitizar apagadores y enchufes eléctricos",
+    "Clean baseboards / Limpiar rodapiés",
+    "⚠️ DO NOT LEAVE PAINT on floors or counters — scrape old & new paint off all light fixtures & outlets / NO DEJAR PINTURA en pisos ni encimeras — raspar pintura vieja y nueva de lámparas y enchufes",
+    "Floors: Vacuum & mop, wax if needed / Pisos: Aspirar y trapear, encerar si es necesario"
+  ],
+  Closet: [
+    "Cobwebs & vents / Telarañas y rejillas",
+    "Light fixtures / Lámparas",
+    "Wipe all shelving / Limpiar todos los estantes",
+    "Clean baseboards / Limpiar rodapiés",
+    "Floors: Vacuum or mop / Pisos: Aspirar o trapear"
+  ],
+  "Entrance / Hallway": [
+    "Cobwebs & vents / Telarañas y rejillas",
+    "Clean stair railings & baseboards / Limpiar pasamanos y rodapiés",
+    "Clean light switches & outlets / Limpiar apagadores y enchufes",
+    "Any doors & door frames / Todas las puertas y marcos",
+    "Clean ceiling fan / Limpiar ventilador de techo",
+    "Floors: Vacuum & mop, wax if needed / Pisos: Aspirar y trapear, encerar si es necesario",
+    "⚠️ Vacuum carpet OUTSIDE apartment door — do NOT sweep into the hallway / Aspirar la alfombra FUERA de la puerta — NO barrer hacia el pasillo"
+  ],
+  "Patio / Entry Doors": [
+    "Dust patio (top to bottom) / Quitar polvo del patio (de arriba hacia abajo)",
+    "Remove all cobwebs / Quitar todas las telarañas",
+    "Sweep patio / Barrer el patio",
+    "Wipe down window / Limpiar la ventana",
+    "Wipe outside patio outlet cover / Limpiar cubierta del enchufe exterior",
+    "Clean windows / Limpiar ventanas",
+    "Clean ceiling fans / Limpiar ventiladores de techo",
+    "Hoover lines — vacuum carefully / Líneas de aspiradora — aspirar con cuidado"
+  ],
+  Laundry: [
+    "Cobwebs & vents / Telarañas y rejillas",
+    "Light fixtures / Lámparas",
+    "Wipe all shelving / Limpiar todos los estantes",
+    "Clean baseboards / Limpiar rodapiés",
+    "Clean inside & outside of washer & dryer / Limpiar por dentro y fuera de lavadora y secadora",
+    "Clean BEHIND washer & dryer / Limpiar DETRÁS de la lavadora y secadora",
+    "⭐ AC Closet — dust & sweep vent / Closet de AC — quitar polvo y barrer la rejilla",
+    "Floors: Sweep & mop / Pisos: Barrer y trapear"
+  ],
+  "Final Walk-Through": [
+    "Remove ALL supplies & equipment from unit / Sacar TODOS los suministros y equipo de la unidad",
+    "Self-inspect every room before leaving / Auto-inspeccionar cada cuarto antes de salir",
+    "Take photos of completed work in every room / Tomar fotos del trabajo terminado en cada cuarto",
+    "Set AC temp to 60–75°F before leaving / Ajustar el AC a 60–75°F antes de salir",
+    "Remove any door stoppers / Retirar los topes de puertas",
+    "✅ Sign & date checklist — give to manager / Firmar y fechar la lista — entregar al manager"
+  ],
+  // ── GENERAL FALLBACK ─────────────────────────────────────────────
+  Default: [
+    "Cobwebs & vents / Telarañas y rejillas",
+    "Light fixtures / Lámparas",
+    "Dust all surfaces top to bottom / Quitar polvo de todas las superficies de arriba hacia abajo",
+    "Clean light switches & outlet covers / Limpiar apagadores y enchufes",
+    "Wipe door frames & handles / Limpiar marcos y manijas de puertas",
+    "Wipe window sills / Limpiar antepechos de ventanas",
+    "Clean baseboards / Limpiar rodapiés",
+    "Sweep & mop or vacuum floor / Barrer, trapear o aspirar el piso",
+    "Remove trash & replace liner / Sacar basura y cambiar bolsa"
+  ]
+};
+
+const ROOM_SPANISH = {
+  Kitchen: "Cocina", Bathroom: "Baño", Bedroom: "Recámara",
+  "Living Room": "Sala", Closet: "Closet",
+  "Entrance / Hallway": "Entrada / Pasillo",
+  "Patio / Entry Doors": "Patio / Puertas de Entrada",
+  Laundry: "Lavandería",
+  "Final Walk-Through": "Inspección Final",
+  Default: "Cuarto"
+};
+
+// ── STATE ─────────────────────────────────────────────────────────────
+let startTime = null;
+let timerInterval = null;
+let lang = 'en';
+let checks = [];
+
+// ── INIT ──────────────────────────────────────────────────────────────
+window.onload = function() {
+  const params = new URLSearchParams(window.location.search);
+  const room = params.get('room') || 'Kitchen';
+  const property = params.get('property') || '(No address / Sin dirección)';
+  const unit = params.get('unit') || '';
+
+  document.getElementById('room-name-display').textContent = room;
+  document.getElementById('room-name-es-display').textContent = ROOM_SPANISH[room] || room;
+  document.getElementById('property-display').textContent = '📍 ' + property + (unit ? ', Unit ' + unit : '');
+
+  // Show manager info if property is known
+  const mgr = MANAGERS[property];
+  if (mgr) {
+    const mgrDiv = document.getElementById('manager-info');
+    mgrDiv.style.display = 'block';
+    mgrDiv.innerHTML = `👷 Manager: <strong>${mgr.name}</strong> &nbsp;|&nbsp; ☎️ <a href="tel:${mgr.phone}" style="color:var(--green);font-weight:700;">${mgr.phone}</a>`;
+  }
+
+  // Show "Before You Start" only on first room scan (Kitchen or if ?first=1)
+  if (room === 'Kitchen' || params.get('first') === '1') {
+    buildBeforeYouStart();
+  }
+
+  buildChecklist(room);
+};
+
+function buildBeforeYouStart() {
+  const section = document.getElementById('before-start-section');
+  section.style.display = 'block';
+  const container = document.getElementById('before-start-items');
+  container.innerHTML = BEFORE_YOU_START.map((task, i) => `
+    <div class="check-item" onclick="toggleBeforeCheck(${i})">
+      <div class="check-box" id="bchk-${i}"></div>
+      <span class="check-text" id="bchktxt-${i}">${task}</span>
+    </div>`).join('');
+}
+
+function toggleBeforeCheck(i) {
+  const box = document.getElementById('bchk-' + i);
+  const txt = document.getElementById('bchktxt-' + i);
+  const checked = box.classList.toggle('checked');
+  txt.className = 'check-text' + (checked ? ' checked' : '');
+}
+
+function buildChecklist(room) {
+  const items = CHECKLISTS[room] || CHECKLISTS['Default'];
+  checks = items.map(() => false);
+  const container = document.getElementById('checklist-items');
+  container.innerHTML = '';
+  items.forEach((task, i) => {
+    const div = document.createElement('div');
+    div.className = 'check-item';
+    div.innerHTML = `<div class="check-box" id="chk-${i}"></div><span class="check-text" id="chktxt-${i}">${task}</span>`;
+    div.onclick = () => toggleCheck(i);
+    container.appendChild(div);
+  });
+}
+
+function toggleCheck(i) {
+  if (!startTime) return; // must start first
+  checks[i] = !checks[i];
+  document.getElementById('chk-' + i).className = 'check-box' + (checks[i] ? ' checked' : '');
+  document.getElementById('chktxt-' + i).className = 'check-text' + (checks[i] ? ' checked' : '');
+}
+
+// ── ACTIONS ───────────────────────────────────────────────────────────
+function startRoom() {
+  const name = document.getElementById('cleaner-name').value.trim();
+  if (!name) {
+    alert(lang === 'es' ? 'Por favor ingresa tu nombre.' : 'Please enter your name first.');
+    return;
+  }
+  startTime = new Date();
+  document.getElementById('btn-start').disabled = true;
+  document.getElementById('btn-start').className = 'btn btn-disabled';
+  document.getElementById('btn-finish').disabled = false;
+  document.getElementById('btn-finish').className = 'btn btn-finish';
+
+  const badge = document.getElementById('status-badge');
+  badge.className = 'status-badge badge-inprogress';
+  badge.innerHTML = '<span class="dot dot-progress"></span><span id="status-text">' +
+    (lang === 'es' ? '🔵 En Progreso' : '🔵 In Progress') + '</span>';
+
+  document.getElementById('time-info').textContent =
+    (lang === 'es' ? 'Iniciado: ' : 'Started: ') + startTime.toLocaleTimeString();
+
+  timerInterval = setInterval(updateTimer, 1000);
+
+  // Save to localStorage for manager view
+  saveEvent('start', name);
+}
+
+function updateTimer() {
+  if (!startTime) return;
+  const elapsed = Math.floor((Date.now() - startTime) / 1000);
+  const m = Math.floor(elapsed / 60).toString().padStart(2,'0');
+  const s = (elapsed % 60).toString().padStart(2,'0');
+  document.getElementById('time-info').textContent =
+    (lang === 'es' ? 'Iniciado: ' : 'Started: ') + startTime.toLocaleTimeString() +
+    '  |  ⏱ ' + m + ':' + s;
+}
+
+function finishRoom() {
+  clearInterval(timerInterval);
+  const endTime = new Date();
+  const elapsed = Math.floor((endTime - startTime) / 1000);
+  const m = Math.floor(elapsed / 60).toString().padStart(2,'0');
+  const s = (elapsed % 60).toString().padStart(2,'0');
+  const name = document.getElementById('cleaner-name').value.trim();
+
+  saveEvent('finish', name);
+
+  document.getElementById('main-form').style.display = 'none';
+  document.getElementById('success-screen').style.display = 'block';
+  document.getElementById('duration-display').textContent = '⏱ ' + m + ':' + s;
+  document.getElementById('success-title').textContent = lang === 'es' ? '¡Cuarto Completado!' : 'Room Complete!';
+  document.getElementById('success-sub').textContent = lang === 'es'
+    ? '¡Buen trabajo! Pasa al siguiente cuarto.'
+    : 'Great work! Move to the next room.';
+}
+
+function resetForm() {
+  startTime = null;
+  document.getElementById('success-screen').style.display = 'none';
+  document.getElementById('main-form').style.display = 'block';
+  document.getElementById('btn-start').disabled = false;
+  document.getElementById('btn-start').className = 'btn btn-start';
+  document.getElementById('btn-finish').disabled = true;
+  document.getElementById('btn-finish').className = 'btn btn-finish btn-disabled';
+  document.getElementById('cleaner-name').value = '';
+  document.getElementById('notes').value = '';
+  document.getElementById('before-thumb').classList.add('hidden');
+  document.getElementById('after-thumb').classList.add('hidden');
+  document.getElementById('before-btn').style.display = 'block';
+  document.getElementById('after-btn').style.display = 'block';
+  document.getElementById('status-badge').className = 'status-badge badge-pending';
+  document.getElementById('status-badge').innerHTML = '<span class="dot dot-pending"></span><span>' +
+    (lang === 'es' ? 'Sin Comenzar' : 'Not Started') + '</span>';
+  document.getElementById('time-info').textContent = '';
+}
+
+// ── DATA SAVE ─────────────────────────────────────────────────────────
+function saveEvent(type, cleaner) {
+  const params = new URLSearchParams(window.location.search);
+  const room = params.get('room') || 'Room';
+  const property = params.get('property') || '';
+  const jobId = params.get('id') || 'job1';
+
+  const key = 'eps_log';
+  const existing = JSON.parse(localStorage.getItem(key) || '[]');
+  const checkedItems = Array.from(document.querySelectorAll('.check-text.checked')).map(el => el.textContent);
+  existing.push({
+    jobId, room, property, cleaner,
+    type, time: new Date().toISOString(),
+    notes: document.getElementById('notes').value,
+    checklist: checkedItems
+  });
+  localStorage.setItem(key, JSON.stringify(existing));
+}
+
+// ── PHOTOS ────────────────────────────────────────────────────────────
+function showThumb(input, thumbId, btnId) {
+  if (!input.files || !input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById(thumbId);
+    img.src = e.target.result;
+    img.classList.remove('hidden');
+    document.getElementById(btnId).style.display = 'none';
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+// ── LANGUAGE ──────────────────────────────────────────────────────────
+function setLang(l) {
+  lang = l;
+  document.getElementById('btn-en').className = 'lang-btn' + (l==='en' ? ' active' : '');
+  document.getElementById('btn-es').className = 'lang-btn' + (l==='es' ? ' active' : '');
+
+  const t = l === 'es' ? {
+    name: 'Tu Nombre', checklist: '✅ Tareas',
+    photo: '📸 Fotos de Antes y Después',
+    before: 'Antes', after: 'Después',
+    start: 'Comenzar Cuarto', finish: 'Marcar Completo',
+    next: 'Siguiente Cuarto'
+  } : {
+    name: 'Your Name / Tu Nombre', checklist: '✅ Tasks / Tareas',
+    photo: '📸 Before & After Photos / Fotos de Antes y Después',
+    before: 'Before / Antes', after: 'After / Después',
+    start: 'Start Room / Comenzar Cuarto', finish: 'Mark Complete / Marcar Completo',
+    next: 'Next Room / Siguiente Cuarto'
+  };
+
+  document.getElementById('lbl-name').textContent = t.name;
+  document.getElementById('lbl-checklist').textContent = t.checklist;
+  document.getElementById('lbl-photo').textContent = t.photo;
+  document.getElementById('lbl-before').textContent = t.before;
+  document.getElementById('lbl-after').textContent = t.after;
+  document.getElementById('lbl-start').textContent = t.start;
+  document.getElementById('lbl-finish').textContent = t.finish;
+  document.getElementById('lbl-next').textContent = t.next;
+}
+</script>
+</body>
+</html>
